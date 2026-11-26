@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anggaran Keluarga Wijaya — November 2026</title>
+<meta name="description" content="Situs anggaran rumah tangga Keluarga Wijaya: dashboard, transaksi, anggaran, tujuan menabung, dan laporan bulanan dalam Rupiah.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Anggaran Keluarga Wijaya</h1>
+  <p>Keuangan rumah tangga · November 2026 · Semua angka dalam Rupiah (Rp)</p>
+</header>
+
+<nav class="main-nav" aria-label="Navigasi utama">
+  <a class="nav-link" data-page="dashboard" href="#/">Dashboard</a>
+  <a class="nav-link" data-page="transactions" href="#/transactions">Transaksi</a>
+  <a class="nav-link" data-page="budgets" href="#/budgets">Anggaran</a>
+  <a class="nav-link" data-page="goals" href="#/goals">Tujuan</a>
+  <a class="nav-link" data-page="reports" href="#/reports">Laporan</a>
+</nav>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section class="page" id="page-dashboard">
+    <h2>Dashboard</h2>
+    <p class="subtitle">Ringkasan keuangan bulan <span id="dash-month">November 2026</span></p>
+    <div class="stats">
+      <div class="stat"><div class="label">Pemasukan</div><div class="value in" id="stat-income">—</div></div>
+      <div class="stat"><div class="label">Pengeluaran</div><div class="value out" id="stat-spending">—</div></div>
+      <div class="stat"><div class="label">Sisa</div><div class="value" id="stat-remaining">—</div></div>
+      <div class="stat"><div class="label">Tingkat Tabungan</div><div class="value" id="stat-rate">—</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Pengeluaran per Kategori</h3>
+        <div id="category-bars"></div>
+      </div>
+      <div class="card">
+        <h3>Transaksi Terakhir</h3>
+        <ul class="tx-list" id="recent-list"></ul>
+        <p><a href="#/transactions">Lihat semua transaksi →</a></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tagihan Mendatang</h3>
+      <ul class="bill-list" id="bill-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ TRANSAKSI ============ -->
+  <section class="page" id="page-transactions">
+    <h2>Transaksi</h2>
+    <p class="subtitle">Catat, cari, dan kelola semua pemasukan dan pengeluaran keluarga.</p>
+
+    <div class="filters" role="search">
+      <label>Bulan
+        <select id="f-month"></select>
+      </label>
+      <label>Kategori
+        <select id="f-category"></select>
+      </label>
+      <label>Jenis
+        <select id="f-type">
+          <option value="all">Semua</option>
+          <option value="income">Pemasukan</option>
+          <option value="expense">Pengeluaran</option>
+        </select>
+      </label>
+      <label>Cari
+        <input type="search" id="f-search" placeholder="cth: Super Indo, listrik…">
+      </label>
+    </div>
+
+    <div class="card">
+      <h3 id="tx-form-title">Tambah Transaksi</h3>
+      <form id="tx-form">
+        <input type="hidden" id="tx-id" value="">
+        <div class="form-grid">
+          <label>Tanggal
+            <input type="date" id="tx-date" required>
+          </label>
+          <label>Jenis
+            <select id="tx-type">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </label>
+          <label>Kategori
+            <select id="tx-category"></select>
+          </label>
+          <label class="full">Keterangan
+            <input type="text" id="tx-desc" placeholder="cth: Belanja mingguan — Super Indo" required maxlength="120">
+          </label>
+          <label>Jumlah (Rp)
+            <input type="number" id="tx-amount" min="1" step="1000" placeholder="cth: 250000" required>
+          </label>
+        </div>
+        <p class="form-msg" id="tx-form-msg" role="alert"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="tx-submit">Tambah</button>
+          <button type="button" class="btn ghost" id="tx-cancel">Batal</button>
+          <button type="button" class="btn ghost" id="tx-reset">Reset ke Data Awal</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Daftar Transaksi</h3>
+      <p class="muted" id="tx-summary"></p>
+      <div class="table-wrap">
+        <table id="tx-table">
+          <thead>
+            <tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th>Aksi</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANGGARAN ============ -->
+  <section class="page" id="page-budgets">
+    <h2>Anggaran</h2>
+    <p class="subtitle">Batas belanja bulanan per kategori — November 2026. Ubah angkanya, lalu tekan Simpan.</p>
+    <p class="muted" id="budget-total"></p>
+    <div class="cards-grid" id="budget-list"></div>
+  </section>
+
+  <!-- ============ TUJUAN ============ -->
+  <section class="page" id="page-goals">
+    <h2>Tujuan Menabung</h2>
+    <p class="subtitle">Tabungan yang sedang dikejar Keluarga Wijaya.</p>
+    <p class="muted" id="goals-total"></p>
+    <div class="cards-grid" id="goal-list"></div>
+  </section>
+
+  <!-- ============ LAPORAN ============ -->
+  <section class="page" id="page-reports">
+    <h2>Laporan</h2>
+    <p class="subtitle">Perbandingan pemasukan dan pengeluaran, Juli–November 2026.</p>
+    <div class="filters">
+      <label>Pilih bulan
+        <select id="report-month"></select>
+      </label>
+    </div>
+    <h3 id="report-month-label">November 2026</h3>
+    <div class="stats">
+      <div class="stat"><div class="label">Pemasukan</div><div class="value in" id="report-income">—</div></div>
+      <div class="stat"><div class="label">Pengeluaran</div><div class="value out" id="report-spending">—</div></div>
+      <div class="stat"><div class="label">Sisa</div><div class="value" id="report-remaining">—</div></div>
+      <div class="stat"><div class="label">Tingkat Tabungan</div><div class="value" id="report-rate">—</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Pemasukan vs Pengeluaran per Bulan</h3>
+        <canvas id="chart-bars" data-height="260" aria-label="Grafik batang pemasukan dan pengeluaran Juli sampai November 2026"></canvas>
+        <p class="chart-note">Batang hijau = pemasukan, batang merah = pengeluaran. Bulan yang dipilih ditandai lebih gelap.</p>
+      </div>
+      <div class="card">
+        <h3>Pengeluaran per Kategori</h3>
+        <canvas id="chart-donut" data-height="260" aria-label="Grafik donat pengeluaran per kategori untuk bulan yang dipilih"></canvas>
+        <ul class="legend" id="donut-legend"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  Anggaran Keluarga Wijaya · Data contoh keluarga fiktif · Disimpan di peramban Anda (localStorage)
+</footer>
+
+<script src="data.js"></script>
+<script src="format.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
